@@ -1,0 +1,73 @@
+import random
+
+
+# Roulette Wheel Selection
+def roulette_wheel_selection(populasi, fitness_populasi):
+    total_fitness = sum(fitness_populasi)
+
+    if total_fitness == 0:
+        idx = random.randrange(len(populasi))
+        return populasi[idx], idx
+
+    probabilitas = [
+        fitness / total_fitness
+        for fitness in fitness_populasi
+    ]
+
+    kumulatif_prob = []
+    kumulatif = 0
+
+    for p in probabilitas:
+        kumulatif += p
+        kumulatif_prob.append(kumulatif)
+
+    r = random.random()
+
+    for i, kum_prob in enumerate(kumulatif_prob):
+        if r <= kum_prob:
+            return populasi[i], i
+
+    return populasi[-1], len(populasi) - 1
+
+
+# Tournament Selection
+def tournament_selection(populasi, fitness_populasi, k=3):
+    if len(populasi) < k:
+        k = len(populasi)
+
+    peserta_indices = random.sample(range(len(populasi)), k)
+
+    peserta = [
+        (populasi[i], fitness_populasi[i], i)
+        for i in peserta_indices
+    ]
+
+    peserta.sort(key=lambda x: x[1], reverse=True)
+
+    return peserta[0][0], peserta[0][2]
+
+
+# Contoh penggunaan
+if __name__ == "__main__":
+    populasi_awal = [
+        "individu1",
+        "individu2",
+        "individu3",
+        "individu4"
+    ]
+
+    fitness_populasi = [10, 20, 30, 40]
+
+    parent1, _ = roulette_wheel_selection(
+        populasi_awal,
+        fitness_populasi
+    )
+
+    parent2, _ = tournament_selection(
+        populasi_awal,
+        fitness_populasi
+    )
+
+    print("Parent Terpilih:")
+    print(f"Parent 1: {parent1}")
+    print(f"Parent 2: {parent2}")
